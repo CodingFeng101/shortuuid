@@ -1,4 +1,5 @@
 import os
+import re
 import string
 import sys
 import unittest
@@ -16,11 +17,20 @@ from shortuuid.main import set_alphabet
 from shortuuid.main import ShortUUID
 from shortuuid.main import string_to_int
 from shortuuid.main import uuid
+import shortuuid
 
 sys.path.insert(0, os.path.abspath(__file__ + "/../.."))
 
 
 class LegacyShortUUIDTest(unittest.TestCase):
+    def test_version_matches_pyproject(self):
+        pyproject = os.path.join(os.path.dirname(__file__), "..", "pyproject.toml")
+        with open(pyproject) as f:
+            version_match = re.search(r'^version = "([^"]+)"', f.read(), re.MULTILINE)
+
+        self.assertIsNotNone(version_match)
+        self.assertEqual(shortuuid.__version__, version_match.group(1))
+
     def test_generation(self):
         self.assertTrue(20 < len(uuid()) < 24)
         self.assertTrue(20 < len(uuid("http://www.example.com/")) < 24)
